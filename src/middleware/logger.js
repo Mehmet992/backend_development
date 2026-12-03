@@ -5,7 +5,7 @@ const logger = (req, res, next) => {
     const time = new Date().toISOString() // Date
 
     res.on('finish', () => { // after the request is finished, run this scope
-        console.log(`[${time}]  ${req.originalUrl} (${Date.now() - start})`);
+        console.log(`[${time}]  ${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - start}ms))`);
     });
     next();
 };
