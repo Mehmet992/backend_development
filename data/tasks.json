@@ -1,24 +1,134 @@
 [
   {
-    "id": 102,
-    "title": "Task 2",
-    "description": "The second mock task to test the system",
-    "status": "pending",
+    "id": 101,
+    "title": "Design REST API Architecture",
+    "description": "Plan resource endpoints and response contracts for TaskFlow backend",
+    "status": "completed",
     "priority": "high",
-    "assigneeId": 1005,
-    "projectId": 11,
-    "createdAt": "2026-11-01T07:15:00.000Z",
-    "updatedAt": "2026-12-03T07:16:00.000Z"
+    "assigneeId": 1001,
+    "projectId": 10,
+    "createdAt": "2026-11-01T08:30:00.000Z",
+    "updatedAt": "2026-11-03T14:20:00.000Z"
+  },
+  {
+    "id": 102,
+    "title": "Implement Async File Storage",
+    "description": "Build non-blocking JSON read and write utilities using fs.promises",
+    "status": "completed",
+    "priority": "high",
+    "assigneeId": 1002,
+    "projectId": 10,
+    "createdAt": "2026-11-04T09:15:00.000Z",
+    "updatedAt": "2026-11-06T16:45:00.000Z"
   },
   {
     "id": 103,
-    "title": "Build Authentication Middleware (Updated)",
-    "description": "Updated description after full PUT replacement test",
-    "priority": "low",
-    "status": "completed",
+    "title": "Build Authentication Middleware",
+    "description": "Implement header-based role verification for backend API routes",
+    "status": "in-progress",
+    "priority": "high",
     "assigneeId": 1003,
+    "projectId": 10,
+    "createdAt": "2026-11-07T10:00:00.000Z",
+    "updatedAt": "2026-11-29T11:10:00.000Z"
+  },
+  {
+    "id": 104,
+    "title": "Setup Request Logger Middleware",
+    "description": "Log HTTP method, endpoint, status code, timestamp and response duration",
+    "status": "completed",
+    "priority": "medium",
+    "assigneeId": 1001,
+    "projectId": 10,
+    "createdAt": "2026-11-09T11:30:00.000Z",
+    "updatedAt": "2026-11-10T15:00:00.000Z"
+  },
+  {
+    "id": 105,
+    "title": "Design Database ER Schema",
+    "description": "Normalize tables and foreign keys for NovaStore e-commerce database",
+    "status": "in-progress",
+    "priority": "high",
+    "assigneeId": 1004,
+    "projectId": 11,
+    "createdAt": "2026-11-12T09:00:00.000Z",
+    "updatedAt": "2026-11-28T17:30:00.000Z"
+  },
+  {
+    "id": 106,
+    "title": "Add Pagination and Sorting Support",
+    "description": "Support page, limit and createdAt sorting query parameters on backend tasks",
+    "status": "completed",
+    "priority": "medium",
+    "assigneeId": 1002,
+    "projectId": 10,
+    "createdAt": "2026-11-14T13:20:00.000Z",
+    "updatedAt": "2026-11-18T10:05:00.000Z"
+  },
+  {
+    "id": 107,
+    "title": "Create Responsive Landing Page",
+    "description": "Build modern mobile-first layout and dark mode toggle for web portal",
+    "status": "pending",
+    "priority": "medium",
+    "assigneeId": 1005,
     "projectId": 12,
-    "createdAt": "2026-12-03T13:30:49.865Z",
-    "updatedAt": "2026-12-03T13:36:37.605Z"
+    "createdAt": "2026-11-17T08:45:00.000Z",
+    "updatedAt": "2026-11-17T08:45:00.000Z"
+  },
+  {
+    "id": 108,
+    "title": "Write Postman API Test Collection",
+    "description": "Cover all CRUD endpoints, validation errors and edge cases in Postman",
+    "status": "in-progress",
+    "priority": "medium",
+    "assigneeId": 1003,
+    "projectId": 10,
+    "createdAt": "2026-11-20T14:10:00.000Z",
+    "updatedAt": "2026-12-01T09:40:00.000Z"
+  },
+  {
+    "id": 109,
+    "title": "Optimize SQL Join Queries",
+    "description": "Add indexes on foreign key columns to speed up order reporting queries",
+    "status": "pending",
+    "priority": "low",
+    "assigneeId": 1004,
+    "projectId": 11,
+    "createdAt": "2026-11-22T16:00:00.000Z",
+    "updatedAt": "2026-11-22T16:00:00.000Z"
+  },
+  {
+    "id": 110,
+    "title": "Update Team Onboarding Docs",
+    "description": "Document local setup steps, environment variables and git workflow",
+    "status": "pending",
+    "priority": "low",
+    "assigneeId": 1001,
+    "projectId": null,
+    "createdAt": "2026-11-25T10:30:00.000Z",
+    "updatedAt": "2026-11-25T10:30:00.000Z"
+  },
+  {
+    "id": 111,
+    "title": "Configure CI Linting Workflow",
+    "description": "Add automated code style checks for pull requests on GitHub repository",
+    "status": "in-progress",
+    "priority": "low",
+    "assigneeId": 1005,
+    "projectId": 12,
+    "createdAt": "2026-11-28T12:15:00.000Z",
+    "updatedAt": "2026-12-02T15:25:00.000Z"
+  },
+  {
+    "id": 112,
+    "title": "Prepare Reporting Summary Endpoint",
+    "description": "Aggregate task counts by status, priority and assignee for backend dashboard",
+    "status": "pending",
+    "priority": "low",
+    "assigneeId": 1002,
+    "projectId": 10,
+    "createdAt": "2026-12-02T09:50:00.000Z",
+    "updatedAt": "2026-12-02T09:50:00.000Z"
   }
 ]
