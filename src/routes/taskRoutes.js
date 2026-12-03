@@ -1,11 +1,17 @@
 const express = require('express');
 const router = express.Router();
-const { getAllTasks, getTaskById, createTask, updateTask, patchTask, deleteTask } = require('../controllers/taskController');
+const { getAllTasks, searchTasks, getTasksByAssignee, getTaskById, createTask, updateTask, patchTask, deleteTask } = require('../controllers/taskController');
 const { validateTask, validateTaskPatch } = require('../middleware/validateTasks');
 
 
 // GET /api/tasks
 router.get('/', getAllTasks);
+
+// GET /api/tasks/search?keyword=backend
+router.get('/search', searchTasks);
+
+// GET /api/tasks/assignee/:assigneeId
+router.get('/assignee/:assigneeId', getTasksByAssignee);
 
 // GET /api/tasks/:id
 router.get('/:id', getTaskById);
