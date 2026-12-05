@@ -9,16 +9,13 @@ Bir yazılım geliştirme şirketi; ekip üyelerine atanan görevlerin oluşturu
 
 ---
 
-## 2. Uygulanan Sistem Özellikleri
+## 2. Projenin Kapsamı ve Sistem Özellikleri
 
-### Zorunlu Çekirdek Kapsam (Tamamlandı)
 - **Görev Yönetim Modülü (Tam CRUD):** Görev oluşturma (`POST`), tüm görevleri listeleme (`GET`), tekil görev detayı (`GET /:id`), tam güncelleme (`PUT`), kısmi güncelleme (`PATCH`) ve silme (`DELETE`).
 - **Asenkron Kalıcı JSON Veri Katmanı:** Node.js `fs.promises` modülü ile event loop'u bloklamadan `data/tasks.json` dosyası üzerinden güvenli okuma/yazma (`ENOENT` ve `SyntaxError` hata korumalı).
 - **HTTP Request Logger Middleware (Çift Çıktılı):** Sunucuya gelen her isteğin ISO zaman damgası, HTTP metodu, tam endpoint yolu (`req.originalUrl`), durum kodu ve yanıt süresini (`ms`) hem konsola hem `logs/requests.log` dosyasına asenkron olarak kaydeder.
 - **Merkezi 404 ve Global Hata Yönetimi:** Geçersiz ID (`400`), bozuk JSON gövdesi (`400`), bulunamayan kaynak/rota (`404`) ve beklenmeyen sunucu hataları (`500`) için tek tip JSON hata yanıtları.
 - **Katmanlı Modüler Mimari:** `server.js` / `app.js` ayrımı ve `routes`, `controllers`, `middleware`, `utils`, `constants` klasör organizasyonu.
-
-### İsteğe Bağlı İleri Seviye Özellikler (Tamamlandı)
 - **Gelişmiş Sorgulama:** `status`, `priority`, `assigneeId`, `projectId` filtreleme; `createdAt`, `updatedAt`, `priority` bazlı `asc`/`desc` sıralama; `page`/`limit` sayfalama (`meta` bilgisi ile); anahtar kelime araması (`/api/tasks/search?keyword=...`) ve çalışan bazlı listeleme (`/api/tasks/assignee/:assigneeId`).
 - **Validation Middleware:** `POST`/`PUT` için `validateTask` ve `PATCH` için `validateTaskPatch` middleware'leri ile çoklu hata biriktiren `400 Bad Request` doğrulaması.
 - **Raporlama Servisleri:** Tamamlanan görev sayısı/oranı (`/api/reports/completed`), bekleyen görev sayısı (`/api/reports/pending`) ve durum/öncelik/çalışan dağılımlı sistem özeti (`/api/reports/summary`).

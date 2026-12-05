@@ -2,21 +2,15 @@
 
 **Node.js** ve **Express.js (v5)** kullanılarak geliştirilen, ekip içi görev takibi, önceliklendirme, filtreleme, doğrulama, raporlama ve çift çıktılı (konsol + dosya) istek loglama özelliklerine sahip RESTful Backend API projesidir.
 
-> **Kapsam:** Node.js ile Backend Programlama Eğitimi (Hafta 1) — Bitirme Projesi  
-> Zorunlu çekirdek gereksinimlerin tamamına ek olarak PDF yönergesindeki **tüm isteğe bağlı ileri seviye pratikler** (Gelişmiş Sorgulama, Validation Middleware, Raporlama Servisleri, Kapsamlı Dokümantasyon Seti) uygulanmıştır.
-
 ---
 
-## Özellikler
+## Projenin Kapsamı ve Özellikler
 
-### Zorunlu Kapsam (Tamamlandı)
 - **Tam Görev CRUD Operasyonları:** Görev oluşturma (`POST`), listeleme (`GET`), detay görüntüleme (`GET /:id`), tam güncelleme (`PUT`), kısmi güncelleme (`PATCH`) ve silme (`DELETE`).
 - **Modüler Katmanlı Mimari:** `server.js` / `app.js` ayrımı, `routes`, `controllers`, `middleware`, `utils` ve `constants` katmanları.
 - **Asenkron Kalıcı Veri Yönetimi:** `fs.promises` ile event loop'u bloklamadan `data/tasks.json` üzerinde kalıcı okuma/yazma (`ENOENT` ve `SyntaxError` korumalı).
 - **Çift Çıktılı HTTP Request Logger Middleware:** Her isteğin ISO zaman damgası, HTTP metodu, endpoint adresi, durum kodu ve yanıt süresini (`ms`) hem **konsola** hem **`logs/requests.log`** dosyasına asenkron olarak kaydeder.
 - **Merkezi 404 ve Global Hata Yönetimi:** Tanımsız rotalar (`404`), bozuk JSON gövdeleri (`400`) ve beklenmeyen sunucu hataları (`500`) için tutarlı JSON hata yanıtları.
-
-### İsteğe Bağlı İleri Seviye Pratikler (Tamamlandı)
 - **Gelişmiş Sorgulama:** `status`, `priority`, `assigneeId`, `projectId` filtreleme; `createdAt`, `updatedAt`, `priority` sıralama (`asc`/`desc`); sayfalama (`page`, `limit` + `meta`); anahtar kelime arama (`/search?keyword=...`) ve çalışan bazlı listeleme (`/assignee/:assigneeId`).
 - **Doğrulama (Validation) Middleware:** `POST`/`PUT` (`validateTask`) ve `PATCH` (`validateTaskPatch`) için ayrı doğrulayıcılar; tüm alan hatalarını tek `400 Bad Request` yanıtında `details` dizisiyle raporlar.
 - **Raporlama Servisleri:** Tamamlanan görev raporu, bekleyen görev raporu ve durum/öncelik/çalışan kırılımlı genel sistem özeti (`/api/reports/...`).
@@ -140,7 +134,7 @@ curl http://localhost:3000/api/reports/summary
 
 ## Postman ve Logger Test Ekran Görüntüleri
 
-### Temel CRUD İşlemleri (Zorunlu)
+### Temel CRUD İşlemleri
 
 | İşlem | Ekran Görüntüsü |
 | :--- | :--- |
