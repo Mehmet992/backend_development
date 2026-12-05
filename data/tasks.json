@@ -44,17 +44,6 @@
     "updatedAt": "2026-11-10T15:00:00.000Z"
   },
   {
-    "id": 105,
-    "title": "Design Database ER Schema",
-    "description": "Normalize tables and foreign keys for NovaStore e-commerce database",
-    "status": "in-progress",
-    "priority": "high",
-    "assigneeId": 1004,
-    "projectId": 11,
-    "createdAt": "2026-11-12T09:00:00.000Z",
-    "updatedAt": "2026-11-28T17:30:00.000Z"
-  },
-  {
     "id": 106,
     "title": "Add Pagination and Sorting Support",
     "description": "Support page, limit and createdAt sorting query parameters on backend tasks",
