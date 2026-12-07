@@ -1,0 +1,667 @@
+openapi: 3.0.3
+info:
+  title: TASKFLOW — Görev ve Proje Yönetim Sistemi API
+  version: 1.0.0
+  description: >
+    Node.js ve Express.js (v5) ile geliştirilen RESTful Görev Yönetim Sistemi API'si.
+    Görev CRUD işlemleri, filtreleme, sıralama, sayfalama, arama, girdi doğrulama,
+    raporlama ve çift çıktılı HTTP istek loglama özelliklerini içerir.
+
+servers:
+  - url: http://localhost:3000
+    description: Yerel Geliştirme Sunucusu
+
+tags:
+  - name: Health
+    description: Sunucu sağlık ve çalışma süresi kontrolü
+  - name: Tasks
+    description: Görev yönetimi (CRUD, filtreleme, arama, sıralama, sayfalama)
+  - name: Reports
+    description: Görev durumları, öncelikleri ve çalışan bazlı istatistiksel raporlar
+
+paths:
+  /api/health:
+    get:
+      tags:
+        - Health
+      summary: Sunucu sağlık kontrolü
+      description: Sunucunun aktif olduğunu, çalışma süresini (uptime) ve ISO zaman damgasını döner.
+      responses:
+        '200':
+          description: Sunucu sorunsuz çalışıyor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Server is working!
+                  uptime:
+                    type: number
+                    example: 142.38
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: '2026-12-07T16:40:00.000Z'
+
+  /api/tasks:
+    get:
+      tags:
+        - Tasks
+      summary: Tüm görevleri listele (filtreleme, sıralama, sayfalama destekli)
+      parameters:
+        - name: status
+          in: query
+          description: Duruma göre filtrele
+          schema:
+            type: string
+            enum: [pending, in-progress, completed]
+        - name: priority
+          in: query
+          description: Önceliğe göre filtrele
+          schema:
+            type: string
+            enum: [low, medium, high]
+        - name: assigneeId
+          in: query
+          description: Çalışan ID'sine göre filtrele
+          schema:
+            type: integer
+            minimum: 1
+        - name: projectId
+          in: query
+          description: Proje ID'sine göre filtrele
+          schema:
+            type: integer
+            minimum: 1
+        - name: sort
+          in: query
+          description: Sıralama alanı
+          schema:
+            type: string
+            enum: [createdAt, updatedAt, priority]
+        - name: order
+          in: query
+          description: Sıralama yönü (varsayılan asc)
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: page
+          in: query
+          description: Sayfa numarası (sayfalama için)
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          description: Sayfa başına kayıt sayısı (sayfalama için)
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Görev listesi başarıyla getirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    example: 12
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '400':
+          description: Geçersiz query parametresi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Tasks
+      summary: Yeni görev oluştur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskInput'
+      responses:
+        '201':
+          description: Yeni görev başarıyla oluşturuldu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: New task created successfully
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Girdi doğrulama hatası veya geçersiz JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+  /api/tasks/search:
+    get:
+      tags:
+        - Tasks
+      summary: Başlık ve açıklamada anahtar kelime ile görev ara
+      parameters:
+        - name: keyword
+          in: query
+          required: true
+          description: Aranacak anahtar kelime (büyük/küçük harf duyarsız)
+          schema:
+            type: string
+            example: backend
+      responses:
+        '200':
+          description: Eşleşen görevler listelendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    example: 3
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '400':
+          description: Eksik veya boş keyword parametresi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/tasks/assignee/{assigneeId}:
+    get:
+      tags:
+        - Tasks
+      summary: Belirli bir çalışana atanmış görevleri listele
+      parameters:
+        - name: assigneeId
+          in: path
+          required: true
+          description: Çalışanın pozitif tam sayı ID'si
+          schema:
+            type: integer
+            minimum: 1
+            example: 1003
+      responses:
+        '200':
+          description: Çalışana ait görevler listelendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    example: 2
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '400':
+          description: Geçersiz assigneeId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/tasks/{id}:
+    get:
+      tags:
+        - Tasks
+      summary: ID ile tekil görev detayı getir
+      parameters:
+        - $ref: '#/components/parameters/TaskIdParam'
+      responses:
+        '200':
+          description: Görev detayı getirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Geçersiz görev ID'si
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Görev bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Tasks
+      summary: Görevi tamamen güncelle (Full Replacement)
+      parameters:
+        - $ref: '#/components/parameters/TaskIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskInput'
+      responses:
+        '200':
+          description: Görev başarıyla güncellendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: The task successfully updated
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Geçersiz ID veya doğrulama hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '404':
+          description: Görev bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Tasks
+      summary: Görevin seçilen alanlarını kısmen güncelle
+      parameters:
+        - $ref: '#/components/parameters/TaskIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchTaskInput'
+      responses:
+        '200':
+          description: Görev başarıyla kısmen güncellendi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: The task successfully patched
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Boş gövde, geçersiz ID veya doğrulama hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '404':
+          description: Görev bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Tasks
+      summary: Görevi sistemden sil
+      parameters:
+        - $ref: '#/components/parameters/TaskIdParam'
+      responses:
+        '200':
+          description: Görev başarıyla silindi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: The task successfully deleted
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Geçersiz görev ID'si
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Görev bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/reports/completed:
+    get:
+      tags:
+        - Reports
+      summary: Tamamlanan görev sayısı ve tamamlanma oranı
+      responses:
+        '200':
+          description: Tamamlanan görev raporu getirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      completedCount:
+                        type: integer
+                        example: 4
+                      totalTasks:
+                        type: integer
+                        example: 12
+                      completionRate:
+                        type: number
+                        example: 33.3
+
+  /api/reports/pending:
+    get:
+      tags:
+        - Reports
+      summary: Bekleyen görev sayısı
+      responses:
+        '200':
+          description: Bekleyen görev raporu getirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      pendingCount:
+                        type: integer
+                        example: 4
+                      totalTasks:
+                        type: integer
+                        example: 12
+
+  /api/reports/summary:
+    get:
+      tags:
+        - Reports
+      summary: Genel sistem özet raporu
+      description: Toplam görev sayısı, tamamlanma yüzdesi, duruma/önceliğe/çalışana göre dağılımları döner.
+      responses:
+        '200':
+          description: Genel özet raporu getirildi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      totalTasks:
+                        type: integer
+                        example: 12
+                      completionRate:
+                        type: number
+                        example: 33.3
+                      byStatus:
+                        type: object
+                        properties:
+                          pending:
+                            type: integer
+                            example: 4
+                          in-progress:
+                            type: integer
+                            example: 4
+                          completed:
+                            type: integer
+                            example: 4
+                      byPriority:
+                        type: object
+                        properties:
+                          low:
+                            type: integer
+                            example: 4
+                          medium:
+                            type: integer
+                            example: 4
+                          high:
+                            type: integer
+                            example: 4
+                      byAssignee:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                        example:
+                          '1001': 3
+                          '1002': 3
+                          '1003': 2
+
+components:
+  parameters:
+    TaskIdParam:
+      name: id
+      in: path
+      required: true
+      description: Görevin pozitif tam sayı ID'si
+      schema:
+        type: integer
+        minimum: 1
+        example: 102
+
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        title:
+          type: string
+          example: Design REST API Architecture
+        description:
+          type: string
+          example: Plan resource endpoints and response contracts for TaskFlow backend
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+          example: completed
+        priority:
+          type: string
+          enum: [low, medium, high]
+          example: high
+        assigneeId:
+          type: integer
+          example: 1001
+        projectId:
+          type: integer
+          nullable: true
+          example: 10
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-11-01T08:30:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-11-03T14:20:00.000Z'
+
+    CreateTaskInput:
+      type: object
+      required:
+        - title
+        - description
+        - assigneeId
+      properties:
+        title:
+          type: string
+          minLength: 4
+          maxLength: 100
+          example: Build Authentication Middleware
+        description:
+          type: string
+          minLength: 5
+          example: Implement header-based role verification for TaskFlow API
+        priority:
+          type: string
+          enum: [low, medium, high]
+          default: medium
+          example: high
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+          default: pending
+          example: pending
+        assigneeId:
+          type: integer
+          minimum: 1
+          example: 1002
+        projectId:
+          type: integer
+          minimum: 1
+          nullable: true
+          example: 10
+
+    PatchTaskInput:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 4
+          maxLength: 100
+          example: Updated Task Title
+        description:
+          type: string
+          minLength: 5
+          example: Updated task details for partial patch
+        priority:
+          type: string
+          enum: [low, medium, high]
+          example: low
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+          example: completed
+        assigneeId:
+          type: integer
+          minimum: 1
+          example: 1003
+        projectId:
+          type: integer
+          minimum: 1
+          nullable: true
+          example: 12
+
+    PaginationMeta:
+      type: object
+      properties:
+        totalItems:
+          type: integer
+          example: 12
+        totalPages:
+          type: integer
+          example: 12
+        currentPage:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 1
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: Not Found
+        status:
+          type: integer
+          example: 404
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: Validation failed
+        details:
+          type: array
+          items:
+            type: string
+          example:
+            - Title cannot be less than or equal to 3 characters
+            - assigneeId must be a positive integer

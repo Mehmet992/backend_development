@@ -23,6 +23,8 @@
   "homepage": "https://github.com/Mehmet992/backend_development#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
   }
 }

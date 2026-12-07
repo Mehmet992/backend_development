@@ -14,6 +14,7 @@
 - **Gelişmiş Sorgulama:** `status`, `priority`, `assigneeId`, `projectId` filtreleme; `createdAt`, `updatedAt`, `priority` sıralama (`asc`/`desc`); sayfalama (`page`, `limit` + `meta`); anahtar kelime arama (`/search?keyword=...`) ve çalışan bazlı listeleme (`/assignee/:assigneeId`).
 - **Doğrulama (Validation) Middleware:** `POST`/`PUT` (`validateTask`) ve `PATCH` (`validateTaskPatch`) için ayrı doğrulayıcılar; tüm alan hatalarını tek `400 Bad Request` yanıtında `details` dizisiyle raporlar.
 - **Raporlama Servisleri:** Tamamlanan görev raporu, bekleyen görev raporu ve durum/öncelik/çalışan kırılımlı genel sistem özeti (`/api/reports/...`).
+- **Etkileşimli Swagger UI (OpenAPI 3.0):** `docs/openapi.yaml` şeması üzerinden `http://localhost:3000/api-docs` adresinde tüm endpointleri tarayıcıdan inceleme ve canlı test (*Try it out*) imkanı.
 - **Sağlık Kontrolü (Health Check):** `GET /api/health` ile sunucu durumu ve çalışma süresi (`uptime`).
 
 ---
@@ -42,9 +43,10 @@ backend_development/
 ├── data/
 │   └── tasks.json                    # Kalıcı JSON görev verisi
 ├── docs/
+│   ├── openapi.yaml                  # OpenAPI 3.0 (YAML) API şeması (Swagger UI kaynağı)
 │   ├── proje-tanitim.md              # Proje Tanıtım Dokümanı (1-2 sayfa)
 │   ├── api-docs.md                   # Detaylı API Dokümantasyonu & Test Senaryoları
-│   └── screenshots/                  # Postman ve Logger test ekran görüntüleri
+│   └── screenshots/                  # Swagger, Postman ve Logger test ekran görüntüleri
 ├── .env.example                      # Ortam değişkeni şablonu
 ├── .gitignore                        # node_modules/, .env ve logs/ dışlamaları
 ├── package.json
@@ -88,11 +90,12 @@ backend_development/
      npm start
      ```
 
-5. **Sunucunun çalıştığını doğrulayın:**
+5. **Sunucunun çalıştığını ve Swagger arayüzünü doğrulayın:**
    ```bash
    curl http://localhost:3000/api/health
    ```
-   Sunucu `http://localhost:3000` adresinde dinlemeye başlar ve tüm istekleri hem terminale hem `logs/requests.log` dosyasına yazar.
+   - Etkileşimli API dokümantasyonu ve tarayıcıdan canlı test için: **`http://localhost:3000/api-docs`** *(kök adres `http://localhost:3000/` da otomatik buraya yönlendirir)*
+   - Tüm istekler hem terminale hem `logs/requests.log` dosyasına kaydedilir.
 
 ---
 
@@ -129,6 +132,14 @@ curl -X POST http://localhost:3000/api/tasks \
 # Genel sistem özet raporu
 curl http://localhost:3000/api/reports/summary
 ```
+
+---
+
+## Etkileşimli API Dokümantasyonu (Swagger UI — OpenAPI 3.0)
+
+Sunucu çalışırken **`http://localhost:3000/api-docs`** adresinden tüm uç noktaları, parametreleri ve şemaları görüntüleyip doğrudan tarayıcı üzerinden test edebilirsiniz:
+
+![Swagger UI Overview](docs/screenshots/swagger.png)
 
 ---
 
@@ -181,5 +192,6 @@ curl http://localhost:3000/api/reports/summary
 ---
 
 ## İlgili Dokümanlar
+- [OpenAPI 3.0 Şeması (YAML)](docs/openapi.yaml)
 - [Proje Tanıtım Dokümanı](docs/proje-tanitim.md)
 - [Detaylı API Dokümantasyonu ve Test Senaryoları](docs/api-docs.md)
